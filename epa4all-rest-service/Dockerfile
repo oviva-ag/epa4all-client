@@ -1,47 +1,26 @@
-FROM registry.access.redhat.com/ubi9/ubi-minimal:9.5
+# Oviva's hardened java-21 image (Distroless, java-launcher, runs as nonroot 65532), published under Apache 2.0.
+# Pinned by digest: ghcr tags are not immutable.
+FROM ghcr.io/oviva-ag/base-images/java-21:v1.9.0@sha256:63dc858be6d4cec185b0a99591d9243a18d4185dcd66f42a5406baa31f1eb373
 
 LABEL org.opencontainers.image.source=https://github.com/oviva-ag/epa4all-client
 
-ARG JAVA_PACKAGE=java-21-openjdk-headless
-ARG RUN_JAVA_VERSION=1.3.8
-
-ENV LANG='en_US.UTF-8' LANGUAGE='en_US:en'
-
-# Install java and the run-java script
-# Also set up permissions for user `1001`
-RUN <<EOF
-microdnf -y update
-microdnf -y install ca-certificates ${JAVA_PACKAGE}
-microdnf clean all
-mkdir /deployments
-chown 1001 /deployments
-chmod "g+rwX" /deployments
-chown 1001:root /deployments
-curl https://repo1.maven.org/maven2/io/fabric8/run-java-sh/${RUN_JAVA_VERSION}/run-java-sh-${RUN_JAVA_VERSION}-sh.sh -o /deployments/run-java.sh
-chown 1001 /deployments/run-java.sh
-chmod 540 /deployments/run-java.sh
-echo "securerandom.source=file:/dev/urandom" >> /etc/alternatives/jre/conf/security/java.security
-echo "securerandom.strongAlgorithms=NativePRNGNonBlocking:SUN,DRBG:SUN" >> /etc/alternatives/jre/conf/security/java.security
-EOF
-
-
 # Java dependencies
-COPY --chown=1001 target/lib /deployments/
+COPY target/lib /deployments/
 
 # application
-COPY --chown=1001 target/epa4all-rest-service.jar /deployments/
+COPY target/epa4all-rest-service.jar /deployments/
 
 WORKDIR /deployments
 
-# Configure the JAVA_OPTIONS, you can add -XshowSettings:vm to also display the heap size.
+# The launcher runs this class with /deployments and its jars on the classpath.
 ENV JAVA_MAIN_CLASS=com.oviva.telematik.epa4all.restservice.Main
 
+# Configure the JAVA_OPTIONS, you can add -XshowSettings:vm to also display the heap size.
 ENV JAVA_OPTIONS="-XX:-UseBASE64Intrinsics"
 
 ENV EPA4ALL_LOG_LEVEL=INFO
 
-USER 1001
+# Already the base image's user; stated here so scanners see it.
+USER nonroot
 
 EXPOSE 8080
-
-CMD [ "/deployments/run-java.sh" ]
