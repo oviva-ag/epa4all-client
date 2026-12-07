@@ -67,7 +67,7 @@ docker run --rm \
 The image is based on Oviva's hardened [`java-21`](https://github.com/orgs/oviva-ag/packages/container/package/base-images%2Fjava-21) image (Distroless, Apache 2.0):
 
 - It runs as the `nonroot` user (UID 65532) and has no shell. Mounted files such as `credentials.p12` must be readable by that user.
-- Add JVM options with `JAVA_OPTIONS`, as before. `run-java.sh` is replaced by a launcher binary that reads the same variable.
+- Add JVM options with `JAVA_OPTIONS`
 
 ## Configuration Options
 
