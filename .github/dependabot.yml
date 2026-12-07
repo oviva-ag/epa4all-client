@@ -1,0 +1,6 @@
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: "/epa4all-rest-service"
+    schedule:
+      interval: monthly
