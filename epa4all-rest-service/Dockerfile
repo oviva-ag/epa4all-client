@@ -1,6 +1,6 @@
 # Oviva's hardened java-21 image (Distroless, java-launcher, runs as nonroot 65532), published under Apache 2.0.
 # Pinned by digest: ghcr tags are not immutable.
-FROM ghcr.io/oviva-ag/base-images/java-21:v1.9.0@sha256:63dc858be6d4cec185b0a99591d9243a18d4185dcd66f42a5406baa31f1eb373
+FROM ghcr.io/oviva-ag/base-images/java-21:v1.10.0@sha256:3fcd14f03d451ecb1abc6bfaf25b22698333d6896cf588e4433b83ef517ec1b5
 
 LABEL org.opencontainers.image.source=https://github.com/oviva-ag/epa4all-client
 
